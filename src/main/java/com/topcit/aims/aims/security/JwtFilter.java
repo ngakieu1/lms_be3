@@ -43,29 +43,43 @@ public class JwtFilter extends OncePerRequestFilter {
 
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
             String token = authHeader.substring(7);
-            Claims claims = jwtProvider.getClaims(token);
-            String username = claims.getSubject();
-            String role = claims.get("role", String.class);
+            try {
+                Claims claims = jwtProvider.getClaims(token);
+                String username = claims.getSubject();
 
-            List<GrantedAuthority> authorities = new ArrayList<>();
-            if (role != null){
-                authorities.add(new SimpleGrantedAuthority(role));
-                if (role.startsWith("ROLE_TEACHER_")){
-                    authorities.add(new SimpleGrantedAuthority("ROLE_TEACHER"));
+                if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+
+                    // 1. GỌI DATABASE: Kéo toàn bộ thông tin User (bao gồm Role và tất cả Permissions)
+                    UserDetails userDetails = userDetailsService.loadUserByUsername(username);
+
+                    // 2. Chuyển quyền từ DB sang một List có thể chỉnh sửa
+                    List<GrantedAuthority> authorities = new ArrayList<>(userDetails.getAuthorities());
+
+                    // 3. GIỮ LẠI LOGIC CŨ CỦA BẠN: Tự động cấp ROLE_TEACHER tổng quát nếu là giáo viên
+                    boolean isTeacher = authorities.stream()
+                            .anyMatch(a -> a.getAuthority().startsWith("ROLE_TEACHER_"));
+                    if (isTeacher) {
+                        authorities.add(new SimpleGrantedAuthority("ROLE_TEACHER"));
+                    }
+
+                    //System.out.println("USER ĐANG REQUEST: " + username);
+                    //System.out.println("AUTHORITIES ĐƯỢC NẠP VÀO: " + authorities);
+                    // ^^^ Dòng log này bây giờ sẽ in ra: [ROLE_TEACHER_HOMEROOM, VIEW_DOC, DOC_UPLOAD, ROLE_TEACHER]
+
+                    // 4. Set Authentication vào Context
+                    UsernamePasswordAuthenticationToken authentication =
+                            new UsernamePasswordAuthenticationToken(
+                                    userDetails, // Truyền userDetails vào đây sẽ tốt hơn là chỉ truyền username string
+                                    null,
+                                    authorities  // Danh sách quyền đã có đầy đủ VIEW_DOC
+                            );
+
+                    SecurityContextHolder.getContext().setAuthentication(authentication);
                 }
+            } catch (Exception e) {
+                // Đề phòng trường hợp Token hết hạn hoặc không hợp lệ
+                System.out.println("Lỗi xác thực JWT: " + e.getMessage());
             }
-            System.out.println("ROLE FROM TOKEN: " + role);
-            System.out.println("AUTHORITIES CREATED: " + authorities);
-
-            UsernamePasswordAuthenticationToken authentication =
-                    new UsernamePasswordAuthenticationToken(
-                            username,
-                            null,
-                            authorities
-                    );
-
-            SecurityContextHolder.getContext()
-                    .setAuthentication(authentication);
         }
 
         filterChain.doFilter(request, response);

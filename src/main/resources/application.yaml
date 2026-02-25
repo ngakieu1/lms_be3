@@ -7,8 +7,18 @@ spring:
     url: "jdbc:mysql://localhost:3306/registerlogin"
     username: "root"
     password: "1"
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 50MB
 
-  jpa:
-    hibernate:
-      naming:
-        physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
+cloudinary:
+  cloud-name: dzlyyoyyq
+  api-key: 593395217177759
+  api-secret: QaQLwDAsxFhzpx3GeLzxN9xQXtE
+
+jpa:
+  hibernate:
+    naming:
+      physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
+    ddl-auto: update
