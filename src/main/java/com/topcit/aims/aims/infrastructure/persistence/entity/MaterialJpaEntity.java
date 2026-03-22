@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.Data;
 
 import java.time.LocalDateTime;
+import java.util.Set;
 
 @Entity
 @Table(name = "materials")
@@ -26,6 +27,8 @@ public class MaterialJpaEntity {
     private String academicLevel;
     @Column(name = "created_at")
     private LocalDateTime createdAt;
+    @ManyToMany(mappedBy = "materials")
+    private Set<ClassJpaEntity> classes;
     @PrePersist
     protected void onCreate() {
         this.createdAt = LocalDateTime.now();
@@ -93,6 +96,14 @@ public class MaterialJpaEntity {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public Set<ClassJpaEntity> getClasses() {
+        return classes;
+    }
+
+    public void setClasses(Set<ClassJpaEntity> classes) {
+        this.classes = classes;
     }
 
     public MaterialJpaEntity(Long id, String title, String description, String fileUrl, String fileType, Long fileSize, String academicLevel, LocalDateTime createdAt) {
