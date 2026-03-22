@@ -37,7 +37,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/**").permitAll()
                         //.requestMatchers("/api/materials/**").authenticated()
                         .requestMatchers("/api/admin/materials", "/api/admin/materials/**").authenticated()
-                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/api/admin/**").hasAnyAuthority("ADMIN", "ROLE_ADMIN")
 //                        .requestMatchers("/api/teacher/**").hasRole("TEACHER")
 //                        .requestMatchers("/api/student/**").hasRole("STUDENT")
                         .anyRequest().authenticated()

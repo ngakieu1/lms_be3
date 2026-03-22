@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
@@ -25,6 +26,7 @@ public class UserManagementController {
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
     //1. Lay danh sach user (co ho tro tim kiem)
+    @PreAuthorize("hasAnyAuthority('ADMIN', 'ROLE_ADMIN')")
     @GetMapping
     public ResponseEntity<List<UserJpaEntity>> getAllUsers(@RequestParam(required = false) String search){
         List<UserJpaEntity> users;

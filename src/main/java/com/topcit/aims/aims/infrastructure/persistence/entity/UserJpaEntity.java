@@ -1,8 +1,16 @@
 package com.topcit.aims.aims.infrastructure.persistence.entity;
 
+import com.fasterxml.jackson.annotation.JsonIdentityInfo;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.ObjectIdGenerators;
 import jakarta.persistence.*;
 import jakarta.persistence.criteria.CriteriaBuilder;
 
+import java.util.HashSet;
+import java.util.Set;
+
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 @Entity
 @Table(name = "users")
 public class UserJpaEntity {
@@ -28,6 +36,10 @@ public class UserJpaEntity {
 
     @Column(name = "phone_number", nullable = true)
     private String phoneNumber;
+
+    @JsonIgnore
+    @ManyToMany(mappedBy = "students", fetch = FetchType.LAZY)
+    private Set<ClassJpaEntity> classes = new HashSet<>();
 
     public Long getId() {
         return id;
@@ -76,6 +88,13 @@ public class UserJpaEntity {
 
     public void setFullName(String fullName) {
         this.fullName = fullName;
+    }
+    public Set<ClassJpaEntity> getClasses() {
+        return classes;
+    }
+
+    public void setClasses(Set<ClassJpaEntity> classes) {
+        this.classes = classes;
     }
 
     public UserJpaEntity(Long id, String username, String email, String password, Role role, String phoneNumber, String fullName) {
