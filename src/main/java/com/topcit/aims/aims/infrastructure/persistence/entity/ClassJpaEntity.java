@@ -62,14 +62,6 @@ public class ClassJpaEntity {
     )
     private Set<UserJpaEntity> students = new HashSet<>();
 
-    @ManyToMany(fetch = FetchType.LAZY)
-    @JoinTable(
-            name = "class_materials",
-            joinColumns = @JoinColumn(name = "class_id"),
-            inverseJoinColumns = @JoinColumn(name = "material_id")
-    )
-    private Set<MaterialJpaEntity> materials = new HashSet<>();
-
     public Set<UserJpaEntity> getStudents() {
         return students;
     }
@@ -166,13 +158,6 @@ public class ClassJpaEntity {
         this.mainEnglishTeacher = mainEnglishTeacher;
     }
 
-    public Set<MaterialJpaEntity> getMaterials() {
-        return materials;
-    }
-
-    public void setMaterials(Set<MaterialJpaEntity> materials) {
-        this.materials = materials;
-    }
 
     public ClassJpaEntity(Long id, String className, LevelJpaEntity level, long maxStudent, UserJpaEntity homeroomTeacher, ClassStatusJpaEntity statusClass, LocalDateTime createdAt, LocalDateTime updatedAt, Boolean deleted, String note, UserJpaEntity mainEnglishTeacher) {
         this.id = id;
