@@ -36,12 +36,12 @@ public class AdminLeaveRequestController {
             map.put("reason", req.getReason());
             map.put("proofUrl", req.getProofUrl());
 
-            // 🌟 1. LẤY NGÀY GỬI (Tránh lỗi null nếu DB cũ chưa có ngày)
+            //  1. LẤY NGÀY GỬI (Tránh lỗi null nếu DB cũ chưa có ngày)
             if (req.getCreatedAt() != null) {
                 map.put("createdAt", req.getCreatedAt().toString());
             }
 
-            // 🌟 2. LẤY THÔNG TIN CA HỌC (Nếu là xin nghỉ buổi)
+            //  2. LẤY THÔNG TIN CA HỌC (Nếu là xin nghỉ buổi)
             if (req.getSession() != null) {
                 map.put("sessionDate", req.getSession().getSessionDate().toString());
                 if (req.getSession().getStartTime() != null) {
@@ -50,12 +50,12 @@ public class AdminLeaveRequestController {
                 }
             }
 
-            // 🌟 3. LẤY TÊN GIÁO VIÊN
+            //  3. LẤY TÊN GIÁO VIÊN
             if (req.getTeacher() != null) {
                 map.put("teacher", Map.of("username", req.getTeacher().getUsername()));
             }
 
-            // 🌟 4. LẤY TÊN LỚP HỌC
+            //  4. LẤY TÊN LỚP HỌC
             if (req.getClassEntity() != null) {
                 map.put("classEntity", Map.of("className", req.getClassEntity().getClassName()));
             }
