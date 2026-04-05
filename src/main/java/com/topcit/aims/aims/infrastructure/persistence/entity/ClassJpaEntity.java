@@ -62,6 +62,22 @@ public class ClassJpaEntity {
     )
     private Set<UserJpaEntity> students = new HashSet<>();
 
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "class_materials", // Tên bảng trung gian trong MySQL
+            joinColumns = @JoinColumn(name = "class_id"),
+            inverseJoinColumns = @JoinColumn(name = "material_id")
+    )
+    private Set<MaterialJpaEntity> materials = new HashSet<>();
+
+    public Set<MaterialJpaEntity> getMaterials() {
+        return materials;
+    }
+
+    public void setMaterials(Set<MaterialJpaEntity> materials) {
+        this.materials = materials;
+    }
+
     public Set<UserJpaEntity> getStudents() {
         return students;
     }

@@ -55,6 +55,7 @@ public class ClassSessionJpaEntity {
 
     @Column(name = "confirmed_by_homeroom")
     private Boolean confirmedByHomeroom = false;
+
     @Column(name="unit_content", length = 500)
     private String unitContent; // VD: Unit 1: Mi Mi is happy now
 

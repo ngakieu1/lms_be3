@@ -13,4 +13,3 @@ public class AimsApplication {
 //		System.out.println(encoder.encode("123456"));
 	}
 }
-//$2a$10$escRJwTRBOGBPC3lRLMKVe6dqhaRkcM.qPmuFrH4YPIjc/4il5U1q

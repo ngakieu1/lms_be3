@@ -90,6 +90,12 @@ public class SharedClassDashboardController {
             if (!isStudent){
                 sesMap.put("hrConfirmed", session.getConfirmedByHomeroom());
             }
+            if (session.getTeacher() != null){
+                Map<String, Object> teacherMap = new HashMap<>();
+                teacherMap.put("id", session.getTeacher().getId());
+                teacherMap.put("username", session.getTeacher().getUsername());
+                sesMap.put("teacher", teacherMap);
+            }
             sessionsLog.add(sesMap);
         }
         response.put("sessions", sessionsLog);

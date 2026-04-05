@@ -11,7 +11,9 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/teacher/schedule")
@@ -27,9 +29,34 @@ public class TeacherScheduleController {
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy giáo viên"));
         //System.out.println("=====> GIÁO VIÊN ĐANG ĐĂNG NHẬP CÓ ID LÀ: " + teacher.getId());
         List<ClassSessionJpaEntity> mySessions = classSessionRepository.findByTeacherIdOrderBySessionDateAsc(teacher.getId());
-        //System.out.println("=====> SỐ BUỔI HỌC TÌM THẤY TRONG DB: " + mySessions.size());
-        return ResponseEntity.ok(mySessions);
+        List<Map<String, Object>> responseList = new ArrayList<>();
+
+        for (ClassSessionJpaEntity session : mySessions) {
+            Map<String, Object> map = new HashMap<>();
+
+            map.put("id", session.getId());
+
+            if (session.getSessionDate() != null) map.put("sessionDate", session.getSessionDate().toString());
+            if (session.getStartTime() != null) map.put("startTime", session.getStartTime().toString());
+            if (session.getEndTime() != null) map.put("endTime", session.getEndTime().toString());
+            if (session.getStatuss() != null) map.put("statuss", session.getStatuss().name());
+
+            // QUAN TRỌNG NHẤT: Đóng gói thông tin Lớp học để Frontend không bị N/A
+            if (session.getClassEntity() != null) {
+                map.put("classEntity", Map.of(
+                        "id", session.getClassEntity().getId(),
+                        "className", session.getClassEntity().getClassName()
+                ));
+            }
+
+            responseList.add(map);
+        }
+
+        return ResponseEntity.ok(responseList);
     }
+        //System.out.println("=====> SỐ BUỔI HỌC TÌM THẤY TRONG DB: " + mySessions.size());
+//        return ResponseEntity.ok(mySessions);
+//    }
 //    public ResponseEntity<?> getMySchedule(Authentication authentication){
 //        UserJpaEntity teacher = userRepository.findByUsername(authentication.getName())
 //                .orElseThrow(() -> new RuntimeException("Không tìm thấy giáo viên"));

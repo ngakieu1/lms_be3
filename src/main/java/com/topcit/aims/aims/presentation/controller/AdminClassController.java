@@ -179,8 +179,55 @@ public class AdminClassController {
         ClassJpaEntity classEntity = classRepository.findById(classId)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy lớp học voi ID: " + classId));
         List<MaterialJpaEntity> materials = materialRepository.findAllById(materialIds);
-        classEntity.setMaterials(new HashSet<>(materials));
+        // classEntity.setMaterials(new HashSet<>(materials));
         classRepository.save(classEntity);
         return ResponseEntity.ok(Map.of("message", "Đã cập nhật tài liệu cho lớp học thành công!"));
     }
+    @PreAuthorize("hasAnyAuthority('ADMIN', 'ROLE_ADMIN')")
+    @PostMapping("/{classId}/change-teacher")
+    public ResponseEntity<?> changeClassTeacher(
+            @PathVariable Long classId,
+            @RequestBody Map<String, Long> payload) {
+
+        Long newTeacherId = payload.get("newTeacherId");
+
+        ClassJpaEntity cls = classRepository.findById(classId)
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy lớp học!"));
+
+        UserJpaEntity newTeacher = userRepository.findById(newTeacherId)
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy giáo viên!"));
+
+        // 1. Cập nhật GVTA mới cho lớp
+        cls.setMainEnglishTeacher(newTeacher);
+        classRepository.save(cls);
+
+        // 2. TỰ ĐỘNG CẬP NHẬT CA HỌC: Đổi GV cho các buổi học TƯƠNG LAI
+        List<ClassSessionJpaEntity> futureSessions = classSessionRepository.findByClassEntity_IdAndStatuss(cls.getId(), SessionStatusEnum.PENDING);
+        for (ClassSessionJpaEntity session : futureSessions) {
+            session.setTeacher(newTeacher);
+        }
+        classSessionRepository.saveAll(futureSessions);
+
+        return ResponseEntity.ok(Map.of("message", "Đã đổi Giáo viên Tiếng Anh thành công!"));
+    }
+    @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('ROLE_ADMIN')")
+    @PutMapping("/{classId}/name")
+    public ResponseEntity<?> updateClassName(
+            @PathVariable Long classId,
+            @RequestBody Map<String, String> payload) {
+
+        String newName = payload.get("className");
+        if (newName == null || newName.trim().isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("message", "Tên lớp không được để trống!"));
+        }
+
+        ClassJpaEntity cls = classRepository.findById(classId)
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy lớp học!"));
+
+        cls.setClassName(newName.trim());
+        classRepository.save(cls);
+
+        return ResponseEntity.ok(Map.of("message", "Cập nhật tên lớp thành công!"));
+    }
+
 }

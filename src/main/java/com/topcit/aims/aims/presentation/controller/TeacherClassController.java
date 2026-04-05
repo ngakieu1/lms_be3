@@ -116,7 +116,7 @@ import com.topcit.aims.aims.infrastructure.persistence.entity.ClassJpaEntity;
 import com.topcit.aims.aims.infrastructure.persistence.entity.ClassSessionJpaEntity;
 import com.topcit.aims.aims.infrastructure.persistence.entity.LeaveRequestOffClassJpaEntity;
 import com.topcit.aims.aims.infrastructure.persistence.entity.UserJpaEntity;
-// 🌟 IMPORT ENUM ĐỂ DÙNG CHUNG
+
 import com.topcit.aims.aims.infrastructure.persistence.entity.OffClassRQStatusEnum;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -191,7 +191,7 @@ public class TeacherClassController {
         return ResponseEntity.ok(responseList);
     }
 
-    // 🌟 ĐÃ SỬA LỖI 2: Thay đổi cú pháp phân quyền để chống lỗi 403
+    // ĐÃ SỬA LỖI 2: Thay đổi cú pháp phân quyền để chống lỗi 403
     @PreAuthorize("hasAuthority('ROLE_TEACHER_ENGLISH') or hasAuthority('ROLE_TEACHER_HOMEROOM')")
     @PostMapping("/{classId}/leave-request")
     public ResponseEntity<?> requestLeaveClass(@PathVariable Long classId, @RequestBody Map<String, String> payload, Authentication authentication){

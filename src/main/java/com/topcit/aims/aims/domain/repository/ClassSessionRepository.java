@@ -17,4 +17,5 @@ public interface ClassSessionRepository extends JpaRepository<ClassSessionJpaEnt
     List<ClassSessionJpaEntity> findByClassEntityIdOrderBySessionDateAscStartTimeAsc(Long classId);
     List<ClassSessionJpaEntity> findByClassEntity_IdOrderBySessionDateAsc(Long classId);
     List<ClassSessionJpaEntity> findByStatussOrderBySessionDateAsc(SessionStatusEnum statuss);
+    List<ClassSessionJpaEntity> findByClassEntity_IdAndStatuss(Long classId, SessionStatusEnum statuss);
 }
